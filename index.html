@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prenatal Test Result Analyzer — NT, NIPT &amp; Screening Risk Guide</title>
+  <meta name="description" content="Free prenatal test result analyzer. Interpret NT scan, NIPT, first-trimester combined screening, quad screen, and anomaly scan markers using ACOG &amp; FMF reference ranges.">
+  <meta name="google-site-verification" content="uz_j2c_UOuyTXyW6W87egnN8gHCyfSqm3kyY_XEx62w" />
+  <meta name="theme-color" content="#DB2777">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --primary:#DB2777;--primary-dark:#BE185D;--primary-light:#FCE7F3;
+      --accent:#0EA5E9;--ink:#831843;--muted:#64748B;--line:#E2E8F0;
+      --bg:#FFF1F2;--card:#fff;--radius:16px;
+      --shadow:0 8px 32px rgba(219,39,119,.09);
+      --ok:#059669;--warn:#D97706;--alert:#DC2626;
+    }
+    body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px;overflow:hidden}
+    #app-shell{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:2147483647;background:var(--bg);pointer-events:auto}
+    #main-app{position:relative;z-index:100;pointer-events:auto}
+    #calc-zone,#aux-panel{position:relative;pointer-events:auto}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;position:relative;z-index:100000}
+    .btn-main,.btn-ghost{position:relative;z-index:100001;pointer-events:auto!important;cursor:pointer}
+    .card,.sidebar-card,details,.input,.select,.btn-main,.btn-ghost,summary,label,header,footer,section.hero,.check-item,.aux-grid{position:relative;pointer-events:auto!important;touch-action:manipulation}
+    .aux-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+    .aux-grid .sidebar-card{margin:0}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{background:rgba(255,255,255,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;z-index:50}
+    .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+    .hero{padding:40px 0 22px;text-align:center;background:linear-gradient(165deg,#FCE7F3 0%,#E0F2FE 45%,#FFF1F2 100%)}
+    .hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:999px;border:1px solid #FBCFE8;margin-bottom:12px}
+    .hero h1{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.03em;margin-bottom:8px;color:#831843}
+    .hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:15px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start;margin-bottom:32px;isolation:isolate}
+    #interactive-layer{grid-column:1;display:flex;flex-direction:column;gap:20px;position:relative;z-index:99999;pointer-events:auto;isolation:isolate;transform:translateZ(0)}
+    #interactive-layer *{pointer-events:auto}
+    .layout>aside{grid-column:2;position:relative;z-index:1;overflow:hidden;align-self:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px;position:relative;z-index:100;height:auto}
+    .card h2{font-size:18px;font-weight:800;margin-bottom:4px;color:#831843}
+    .card .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+    label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+    .input,.select{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px;font-weight:600;background:#fff;outline:none;pointer-events:auto!important;-webkit-user-select:text;user-select:text}
+    .select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%2364748B' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+    .input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(219,39,119,.12)}
+    .hint{font-size:12px;color:var(--muted);padding:11px 12px;background:#F8FAFC;border-radius:10px;border-left:3px solid var(--accent);margin-bottom:16px}
+    .sec-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-dark);margin:18px 0 10px}
+    .test-panel{display:none}
+    .test-panel.active{display:block}
+    .marker-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+    .check-item{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:#475569;cursor:pointer;background:#fff;line-height:1.4}
+    .check-item input{margin-top:2px;accent-color:var(--primary);flex-shrink:0}
+    .check-item:has(input:checked){border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .check-item.warn:has(input:checked){border-color:#FCA5A5;background:#FEF2F2;color:#991B1B}
+    .btn-main{flex:1;min-width:140px;padding:14px 20px;background:linear-gradient(135deg,#EC4899,#DB2777);color:#fff;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}
+    .btn-main:hover{filter:brightness(1.05)}
+    .btn-ghost{padding:14px 20px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted);touch-action:manipulation}
+    .results{display:none;margin:0;padding:0;border:0;height:0;overflow:hidden}
+    .results.show{display:block;margin-top:24px;padding-top:22px;border-top:1px solid var(--line);height:auto;overflow:visible}
+    .result-hero{text-align:center;color:#fff;border-radius:18px;padding:26px;margin-bottom:16px}
+    .result-hero.risk-low{background:linear-gradient(145deg,#22C55E,#059669)}
+    .result-hero.risk-average{background:linear-gradient(145deg,#38BDF8,#0EA5E9)}
+    .result-hero.risk-borderline{background:linear-gradient(145deg,#EAB308,#CA8A04)}
+    .result-hero.risk-elevated{background:linear-gradient(145deg,#F97316,#EA580C)}
+    .result-hero.risk-high{background:linear-gradient(145deg,#EF4444,#DC2626)}
+    .result-hero .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.92}
+    .result-hero .val{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.15;margin:8px 0 4px}
+    .result-hero .sub{font-size:14px;opacity:.9}
+    .score-wrap{display:flex;align-items:center;gap:20px;margin:18px 0;padding:18px;background:var(--primary-light);border:1px solid #FBCFE8;border-radius:16px}
+    .ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--primary) calc(var(--p)*1%),#E2E8F0 0);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ring-inner{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:var(--primary-dark)}
+    .ring-inner .rp{font-size:16px;line-height:1;text-align:center}
+    .ring-inner .rl{font-size:8px;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .result-cell{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+    .result-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .result-cell .v{font-size:14px;font-weight:800}
+    .result-cell .v.ok{color:var(--ok)}.result-cell .v.warn{color:var(--warn)}.result-cell .v.alert{color:var(--alert)}
+    .risk-bar-wrap{margin:18px 0}
+    .risk-bar-label{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+    .risk-bar{height:12px;background:#E2E8F0;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+    .risk-fill{height:100%;border-radius:999px;transition:width .4s}
+    .flag-list{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+    .flag-item{display:flex;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:13px;align-items:flex-start}
+    .flag-item.high{background:#FEF2F2;border-color:#FECACA}
+    .flag-item.med{background:#FFFBEB;border-color:#FDE68A}
+    .flag-item.low{background:#F0FDF4;border-color:#BBF7D0}
+    .flag-item.info{background:#EFF6FF;border-color:#BFDBFE}
+    .flag-item .badge{font-size:10px;font-weight:800;text-transform:uppercase;padding:3px 8px;border-radius:999px;flex-shrink:0;margin-top:1px}
+    .flag-item.high .badge{background:#FECACA;color:#991B1B}
+    .flag-item.med .badge{background:#FDE68A;color:#92400E}
+    .flag-item.low .badge{background:#BBF7D0;color:#166534}
+    .flag-item.info .badge{background:#BFDBFE;color:#1E40AF}
+    .flag-item .fn{font-weight:800;margin-bottom:2px}
+    .flag-item .fd{color:var(--muted);font-size:12px;line-height:1.5}
+    .step-list{counter-reset:steps;margin:12px 0}
+    .step-item{display:flex;gap:12px;padding:12px 14px;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:13px}
+    .step-item .num{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .summary-table{width:100%;border-collapse:collapse;font-size:14px}
+    .summary-table td{padding:9px 0;border-bottom:1px solid var(--line)}
+    .summary-table td:first-child{color:var(--muted);font-weight:600;width:52%}
+    .summary-table td:last-child{font-weight:700;text-align:right}
+    .note-box,.tip-box,.warn-box{margin-top:12px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
+    .note-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+    .tip-box{background:var(--primary-light);border:1px solid #FBCFE8;color:var(--primary-dark);font-size:13px}
+    .warn-box{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+    .sidebar{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;overflow:hidden;pointer-events:none}
+    .sidebar .sidebar-card,.sidebar .sidebar-card *,.sidebar .btn-ghost,.sidebar .ad-sidebar,.sidebar .ad-sidebar iframe{pointer-events:auto}
+    .sidebar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    .sidebar-card h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .ref-table{width:100%;font-size:12px;border-collapse:collapse}
+    .ref-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+    .ref-table td:last-child{text-align:right;font-weight:700}
+    details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+    details[open]{border-color:var(--primary)}
+    summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    details p{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff}
+    .ad-top,.ad-mid,.ad-sidebar,.ad-bottom{display:flex;justify-content:center;align-items:center;margin:12px auto;overflow:hidden!important;position:relative;z-index:1!important;flex-shrink:0;transform:translateZ(0);isolation:isolate;min-height:50px;pointer-events:none}
+    .ad-top iframe,.ad-mid iframe,.ad-sidebar iframe,.ad-bottom iframe{max-width:100%!important;max-height:100%!important;border:0;display:block;pointer-events:auto!important;position:relative!important;transform:none!important}
+    .ad-top{width:100%;max-width:728px;height:90px!important;max-height:90px!important;min-height:90px}
+    .ad-mid{width:100%;max-width:728px;height:90px!important;max-height:90px!important;min-height:90px;margin:8px auto 24px}
+    .ad-sidebar{width:100%;max-width:300px;height:250px!important;max-height:250px!important;min-height:250px;border-radius:var(--radius);overflow:hidden!important;contain:strict;clip-path:inset(0)}
+    .ad-bottom{width:100%;max-width:320px;height:50px!important;max-height:50px!important;min-height:50px}
+    #ad-popunder{display:none;width:0;height:0;overflow:hidden;position:absolute;left:-9999px}
+    @media(max-width:860px){
+      .layout{grid-template-columns:1fr;grid-template-rows:auto}
+      #interactive-layer,.layout>aside{grid-column:1}
+      .form-grid,.result-grid,.marker-grid,.aux-grid{grid-template-columns:1fr}
+      .score-wrap{flex-direction:column;text-align:center}
+    }
+  </style>
+</head>
+<body>
+<script>
+(function(){
+  var AD='.ad-top,.ad-mid,.ad-sidebar,.ad-bottom';
+  function adBox(el){return el&&el.closest&&el.closest(AD);}
+  function isInteractive(el){
+    if(!el||el.nodeType!==1)return false;
+    return!!(el.closest('#interactive-layer,header,footer,section.hero,aside.sidebar .sidebar-card,details'));
+  }
+  function interactiveRect(){
+    var el=document.getElementById('interactive-layer');
+    return el?el.getBoundingClientRect():null;
+  }
+  function hitsInteractive(r){
+    var zr=interactiveRect();
+    if(!zr||!r||!r.width)return false;
+    return!(r.right<zr.left||r.left>zr.right||r.bottom<zr.top||r.top>zr.bottom);
+  }
+  function clampAd(f){
+    var box=f.closest(AD);
+    if(!box)return;
+    f.style.setProperty('position','relative','important');
+    f.style.setProperty('inset','auto','important');
+    f.style.setProperty('top','auto','important');
+    f.style.setProperty('left','auto','important');
+    f.style.setProperty('width','100%','important');
+    f.style.setProperty('height','100%','important');
+    f.style.setProperty('max-width',box.clientWidth+'px','important');
+    f.style.setProperty('max-height',box.clientHeight+'px','important');
+    f.style.setProperty('transform','none','important');
+    f.style.setProperty('display','block','important');
+    f.style.setProperty('visibility','visible','important');
+    f.style.setProperty('opacity','1','important');
+    f.style.removeProperty('pointer-events');
+  }
+  function blockRogue(el){
+    if(!el||el.nodeType!==1||isInteractive(el))return;
+    if(adBox(el)&&el.tagName!=='IFRAME')return;
+    var cs=window.getComputedStyle(el);
+    if(adBox(el)&&el.tagName==='IFRAME'){
+      clampAd(el);
+      var box=el.closest(AD),br=box.getBoundingClientRect(),fr=el.getBoundingClientRect();
+      if(hitsInteractive(fr)&&(fr.left<br.left-6||fr.right>br.right+6)){
+        el.style.setProperty('pointer-events','none','important');
+      }
+      return;
+    }
+    if(cs.position==='fixed'){
+      var fr=el.getBoundingClientRect();
+      if(fr.width>window.innerWidth*0.45||fr.height>window.innerHeight*0.45||hitsInteractive(fr)){
+        el.style.setProperty('pointer-events','none','important');
+        el.style.setProperty('display','none','important');
+      }
+      return;
+    }
+    if((el.tagName==='IFRAME'||cs.position==='absolute')&&hitsInteractive(el)){
+      el.style.setProperty('pointer-events','none','important');
+      if(el.tagName==='IFRAME')el.style.setProperty('display','none','important');
+    }
+  }
+  function scan(){
+    Array.prototype.forEach.call(document.body.children,function(el){
+      if(el.id!=='app-shell'){el.style.pointerEvents='none';}
+    });
+    document.querySelectorAll('iframe').forEach(function(f){
+      if(isInteractive(f))return;
+      if(adBox(f)){clampAd(f);return;}
+      blockRogue(f);
+    });
+    var zr=interactiveRect();
+    if(zr){
+      [[zr.left+zr.width/2,zr.top+45],[zr.left+55,zr.top+zr.height/2]].forEach(function(p){
+        var el=document.elementFromPoint(p[0],p[1]);
+        if(!el||isInteractive(el))return;
+        if(adBox(el))return;
+        blockRogue(el);
+      });
+    }
+  }
+  window.__scanAds=scan;
+  document.addEventListener('DOMContentLoaded',function(){
+    scan();
+    new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+    setInterval(scan,400);
+  });
+})();
+</script>
+<div id="app-shell">
+<header><div class="container"><a href="#" class="logo">Prenatal Test Analyzer</a></div></header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">ACOG &amp; FMF informed</span>
+    <h1>Prenatal Test Result Analyzer</h1>
+    <p>Enter your NT scan, NIPT, combined first-trimester, quad screen, or anomaly scan results for an educational risk summary and next-step guidance — inspired by Mayo Clinic &amp; SMFM screening standards.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-top" id="ad-top">
+    <script>atOptions={'key':'b31a21d357a574f5abfe948e08497cc3','format':'iframe','height':90,'width':728,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/b31a21d357a574f5abfe948e08497cc3/invoke.js"></script>
+    <!-- 顶部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx1.js"></script>
+  </div>
+</div>
+
+<div id="main-app">
+<div class="container">
+  <div class="layout">
+    <div id="interactive-layer">
+    <main class="card">
+      <div id="calc-zone">
+      <h2>Analyze your screening results</h2>
+      <p class="sub">Select your test type and enter values from your lab or ultrasound report. This tool provides educational interpretation only — always discuss results with your OB or genetic counselor.</p>
+
+      <div class="form-grid">
+        <div>
+          <label for="testType">Test type</label>
+          <select class="select" id="testType">
+            <option value="nt">NT scan (11–13⁺⁶ weeks)</option>
+            <option value="combined">Combined first-trimester screen</option>
+            <option value="nipt">NIPT / cfDNA (cell-free DNA)</option>
+            <option value="quad">Second-trimester quad screen</option>
+            <option value="triple">Triple screen (15–20 weeks)</option>
+            <option value="anomaly">Anomaly scan soft markers</option>
+          </select>
+        </div>
+        <div>
+          <label for="gestWeeks">Gestational age (weeks)</label>
+          <input type="number" class="input" id="gestWeeks" min="8" max="42" step="0.1" value="12" placeholder="e.g. 12.4">
+        </div>
+        <div>
+          <label for="maternalAge">Maternal age at delivery</label>
+          <input type="number" class="input" id="maternalAge" min="15" max="55" value="32" placeholder="Years">
+        </div>
+        <div>
+          <label for="priorRisk">Prior pregnancy history</label>
+          <select class="select" id="priorRisk">
+            <option value="none" selected>No prior chromosomal issue</option>
+            <option value="priorT21">Prior pregnancy with Down syndrome</option>
+            <option value="priorAneuploidy">Prior other aneuploidy</option>
+            <option value="family">Family history of genetic condition</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- NT Scan -->
+      <div class="test-panel active" id="panel-nt">
+        <div class="sec-label">NT scan measurements</div>
+        <div class="form-grid">
+          <div>
+            <label for="ntValue">NT thickness (mm)</label>
+            <input type="number" class="input" id="ntValue" min="0" max="15" step="0.1" placeholder="e.g. 1.8">
+          </div>
+          <div>
+            <label for="crlValue">CRL — crown-rump length (mm, optional)</label>
+            <input type="number" class="input" id="crlValue" min="0" max="100" step="0.1" placeholder="e.g. 58">
+          </div>
+          <div>
+            <label for="ntNasal">Nasal bone present?</label>
+            <select class="select" id="ntNasal">
+              <option value="yes" selected>Yes — visible</option>
+              <option value="no">Absent / not seen</option>
+              <option value="unknown">Not reported</option>
+            </select>
+          </div>
+          <div>
+            <label for="ntFhr">Fetal heart rate (bpm, optional)</label>
+            <input type="number" class="input" id="ntFhr" min="80" max="200" placeholder="e.g. 160">
+          </div>
+        </div>
+      </div>
+
+      <!-- Combined -->
+      <div class="test-panel" id="panel-combined">
+        <div class="sec-label">Combined first-trimester screen</div>
+        <div class="form-grid">
+          <div>
+            <label for="combNT">NT thickness (mm)</label>
+            <input type="number" class="input" id="combNT" min="0" max="15" step="0.1" placeholder="e.g. 2.1">
+          </div>
+          <div>
+            <label for="combPappa">PAPP-A (MoM or IU/L)</label>
+            <input type="number" class="input" id="combPappa" min="0" max="10" step="0.01" placeholder="MoM e.g. 0.95">
+          </div>
+          <div>
+            <label for="combHcg">Free β-hCG (MoM)</label>
+            <input type="number" class="input" id="combHcg" min="0" max="10" step="0.01" placeholder="e.g. 1.2">
+          </div>
+          <div>
+            <label for="combRisk">Lab risk ratio (if provided)</label>
+            <input type="text" class="input" id="combRisk" placeholder="e.g. 1:850 or leave blank">
+          </div>
+        </div>
+      </div>
+
+      <!-- NIPT -->
+      <div class="test-panel" id="panel-nipt">
+        <div class="sec-label">NIPT / cfDNA results</div>
+        <div class="form-grid">
+          <div>
+            <label for="niptResult">Overall result</label>
+            <select class="select" id="niptResult">
+              <option value="low">Low risk (negative)</option>
+              <option value="high">High risk (positive)</option>
+              <option value="inconclusive">No result / inconclusive</option>
+            </select>
+          </div>
+          <div>
+            <label for="niptFF">Fetal fraction (%)</label>
+            <input type="number" class="input" id="niptFF" min="1" max="50" step="0.1" placeholder="e.g. 8.5">
+          </div>
+          <div>
+            <label for="niptCondition">Condition flagged (if positive)</label>
+            <select class="select" id="niptCondition">
+              <option value="none">None — low risk</option>
+              <option value="t21">Trisomy 21 (Down syndrome)</option>
+              <option value="t18">Trisomy 18 (Edwards)</option>
+              <option value="t13">Trisomy 13 (Patau)</option>
+              <option value="sex">Sex chromosome aneuploidy</option>
+              <option value="micro">Microdeletion / other</option>
+            </select>
+          </div>
+          <div>
+            <label for="niptPPV">Positive predictive value (if given)</label>
+            <input type="text" class="input" id="niptPPV" placeholder="e.g. 85% or leave blank">
+          </div>
+        </div>
+      </div>
+
+      <!-- Quad -->
+      <div class="test-panel" id="panel-quad">
+        <div class="sec-label">Quad screen markers (MoM values)</div>
+        <div class="form-grid">
+          <div>
+            <label for="quadAfp">AFP (MoM)</label>
+            <input type="number" class="input" id="quadAfp" min="0" max="10" step="0.01" placeholder="e.g. 1.0">
+          </div>
+          <div>
+            <label for="quadHcg">Total hCG (MoM)</label>
+            <input type="number" class="input" id="quadHcg" min="0" max="10" step="0.01" placeholder="e.g. 0.9">
+          </div>
+          <div>
+            <label for="quadUe3">uE3 — estriol (MoM)</label>
+            <input type="number" class="input" id="quadUe3" min="0" max="10" step="0.01" placeholder="e.g. 1.1">
+          </div>
+          <div>
+            <label for="quadInhibin">Inhibin A (MoM)</label>
+            <input type="number" class="input" id="quadInhibin" min="0" max="10" step="0.01" placeholder="e.g. 1.3">
+          </div>
+          <div>
+            <label for="quadRisk">Lab risk ratio (if provided)</label>
+            <input type="text" class="input" id="quadRisk" placeholder="e.g. 1:1200">
+          </div>
+        </div>
+      </div>
+
+      <!-- Triple -->
+      <div class="test-panel" id="panel-triple">
+        <div class="sec-label">Triple screen markers (MoM values)</div>
+        <div class="form-grid">
+          <div>
+            <label for="triAfp">AFP (MoM)</label>
+            <input type="number" class="input" id="triAfp" min="0" max="10" step="0.01" placeholder="e.g. 0.85">
+          </div>
+          <div>
+            <label for="triHcg">Total hCG (MoM)</label>
+            <input type="number" class="input" id="triHcg" min="0" max="10" step="0.01" placeholder="e.g. 2.1">
+          </div>
+          <div>
+            <label for="triUe3">uE3 (MoM)</label>
+            <input type="number" class="input" id="triUe3" min="0" max="10" step="0.01" placeholder="e.g. 0.7">
+          </div>
+          <div>
+            <label for="triRisk">Lab risk ratio (if provided)</label>
+            <input type="text" class="input" id="triRisk" placeholder="e.g. 1:500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Anomaly -->
+      <div class="test-panel" id="panel-anomaly">
+        <div class="sec-label">Anomaly scan soft markers (20–24 weeks)</div>
+        <div class="marker-grid">
+          <label class="check-item warn"><input type="checkbox" id="mkEchogenic"> Echogenic intracardiac focus</label>
+          <label class="check-item warn"><input type="checkbox" id="mkPyelectasis"> Mild pyelectasis (4–7 mm)</label>
+          <label class="check-item warn"><input type="checkbox" id="mkShortFemur"> Short femur length (&lt;5th %ile)</label>
+          <label class="check-item warn"><input type="checkbox" id="mkShortHumerus"> Short humerus (&lt;5th %ile)</label>
+          <label class="check-item warn"><input type="checkbox" id="mkVentriculomegaly"> Ventriculomegaly (10–12 mm)</label>
+          <label class="check-item warn"><input type="checkbox" id="mkNuchal"> Increased nuchal fold (&gt;6 mm)</label>
+          <label class="check-item"><input type="checkbox" id="mkNormal"> No soft markers reported</label>
+          <label class="check-item warn"><input type="checkbox" id="mkMajor"> Major structural anomaly seen</label>
+        </div>
+        <div class="form-grid" style="margin-top:12px">
+          <div>
+            <label for="anomalyAfp">Maternal serum AFP (MoM, if done)</label>
+            <input type="number" class="input" id="anomalyAfp" min="0" max="10" step="0.01" placeholder="Optional">
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Reference ranges follow FMF NT guidelines (&lt;2.5 mm normal), ACOG/SMFM screening thresholds, and Mayo Clinic prenatal testing education materials. Screening ≠ diagnostic — confirm with CVS or amniocentesis when indicated.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn-main" id="btnCalc" onclick="calculate();return false;">Analyze results</button>
+        <button type="button" class="btn-ghost" id="btnReset" onclick="resetForm();return false;">Reset</button>
+      </div>
+
+      <div class="results" id="results"></div>
+      </div>
+    </main>
+
+    <div class="aux-grid" id="aux-panel">
+      <div class="sidebar-card">
+        <h3>Quick example</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">Age 35 · NT 2.8 mm · nasal bone present → borderline NT; discuss NIPT or combined screen with MFM.</p>
+        <button type="button" class="btn-ghost" style="width:100%" id="btnExample" onclick="loadExample();return false;">Load NT example</button>
+      </div>
+      <div class="sidebar-card">
+        <h3>When to call your provider</h3>
+        <ul style="list-style:none;font-size:12px;color:var(--muted);line-height:1.9">
+          <li>· NIPT high-risk result</li>
+          <li>· NT ≥ 3.5 mm</li>
+          <li>· Risk ratio &lt; 1:100</li>
+          <li>· Major anomaly on ultrasound</li>
+          <li>· MSAFP ≥ 2.5 MoM</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Normal reference ranges</h3>
+        <table class="ref-table">
+          <tr><td>NT thickness</td><td>&lt; 2.5 mm</td></tr>
+          <tr><td>PAPP-A (MoM)</td><td>0.5 – 2.0</td></tr>
+          <tr><td>Free β-hCG (MoM)</td><td>0.5 – 2.0</td></tr>
+          <tr><td>MoM markers (quad/triple)</td><td>0.5 – 2.0</td></tr>
+          <tr><td>NIPT fetal fraction</td><td>≥ 4% preferred</td></tr>
+          <tr><td>Screen cutoff</td><td>1:270 (typical)</td></tr>
+        </table>
+      </div>
+      <div class="sidebar-card">
+        <h3>Test timing guide</h3>
+        <ul style="list-style:none;font-size:12px;color:var(--muted);line-height:1.9">
+          <li>· NT scan: 11–13⁺⁶ weeks</li>
+          <li>· NIPT: from 10 weeks</li>
+          <li>· Quad screen: 15–22 weeks</li>
+          <li>· Anomaly scan: 18–22 weeks</li>
+          <li>· CVS: 10–13 weeks</li>
+          <li>· Amnio: 15+ weeks</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section style="margin-bottom:28px">
+    <h2 style="font-size:18px;font-weight:800;margin-bottom:12px">FAQ</h2>
+    <details>
+      <summary>What is the difference between screening and diagnostic tests?</summary>
+      <p>Screening tests (NT, quad screen, NIPT) estimate probability — they cannot confirm a diagnosis. Diagnostic tests (CVS, amniocentesis) analyze fetal chromosomes directly. ACOG recommends counseling before any invasive procedure.</p>
+    </details>
+    <details>
+      <summary>How accurate is NIPT compared to first-trimester screening?</summary>
+      <p>NIPT detects ~99% of trisomy 21 with very low false-positive rates (&lt;0.1%), while combined first-trimester screening detects ~85–90%. NIPT is still a screening test — positive results require diagnostic confirmation.</p>
+    </details>
+    <details>
+      <summary>My NT was 2.8 mm — should I worry?</summary>
+      <p>NT between 2.5–3.5 mm is borderline. Most fetuses with mildly elevated NT are healthy, but your provider may offer NIPT, cell-free DNA, or referral to maternal-fetal medicine for further evaluation.</p>
+    </details>
+    <details>
+      <summary>What does a 1:270 risk ratio mean?</summary>
+      <p>A 1:270 risk means that among 270 pregnancies with similar results, approximately 1 would have the condition. This is a common cutoff — ratios below 1:270 (e.g. 1:100) are considered screen-positive and warrant counseling.</p>
+    </details>
+    <details>
+      <summary>Can soft markers on the anomaly scan indicate Down syndrome?</summary>
+      <p>Isolated soft markers (echogenic focus, mild pyelectasis) slightly increase statistical risk but are common in normal pregnancies. Risk rises when multiple markers appear together or with structural findings — your MFM specialist interprets these in context.</p>
+    </details>
+  </section>
+</div>
+</div>
+
+<div class="container">
+  <div class="ad-bottom" id="ad-bottom">
+    <script>atOptions={'key':'5a3667e1a909df26029e97d7d01cf2b5','format':'iframe','height':50,'width':320,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/5a3667e1a909df26029e97d7d01cf2b5/invoke.js"></script>
+    <!-- 底部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx3.js"></script>
+  </div>
+</div>
+
+<footer>
+  <div class="container">Prenatal Test Result Analyzer — inspired by <a href="https://www.acog.org" style="color:var(--primary)">ACOG</a>, FMF &amp; Mayo Clinic prenatal screening guidance. Not medical advice.</div>
+</footer>
+</div>
+
+<script>
+function byId(id){return document.getElementById(id);}
+
+function parseRiskRatio(str){
+  if(!str||!str.trim())return null;
+  var m=str.trim().match(/(\d+)\s*:\s*(\d+)/);
+  if(!m)return null;
+  return parseInt(m[2],10)/parseInt(m[1],10);
+}
+
+function ageRiskMultiplier(age){
+  if(age<25)return 0.6;
+  if(age<30)return 0.8;
+  if(age<35)return 1.0;
+  if(age<38)return 1.4;
+  if(age<40)return 2.0;
+  if(age<42)return 3.0;
+  return 4.5;
+}
+
+function priorMultiplier(val){
+  if(val==='priorT21')return 3.5;
+  if(val==='priorAneuploidy')return 2.5;
+  if(val==='family')return 1.8;
+  return 1.0;
+}
+
+function riskLevelFromScore(score){
+  if(score<=20)return{level:'low',cls:'risk-low',label:'Low concern',headline:'Results within expected range'};
+  if(score<=40)return{level:'average',cls:'risk-average',label:'Average / routine follow-up',headline:'Continue standard prenatal care'};
+  if(score<=60)return{level:'borderline',cls:'risk-borderline',label:'Borderline — discuss with provider',headline:'Additional screening may be offered'};
+  if(score<=80)return{level:'elevated',cls:'risk-elevated',label:'Elevated — referral recommended',headline:'Genetic counseling advised'};
+  return{level:'high',cls:'risk-high',label:'High concern — urgent follow-up',headline:'Contact your OB or MFM promptly'};
+}
+
+function momFlag(val,name,low,high,concernLow,concernHigh){
+  if(isNaN(val)||val<=0)return null;
+  if(val<low)return{fn:name+' low',fd:concernLow||'Below expected MoM range — may warrant review',tier:'med'};
+  if(val>high)return{fn:name+' elevated',fd:concernHigh||'Above expected MoM range — may warrant review',tier:'med'};
+  return{fn:name+' normal',fd:'Within typical MoM range (0.5–2.0)',tier:'low'};
+}
+
+function analyzeNT(){
+  var nt=parseFloat(byId('ntValue').value);
+  var age=parseInt(byId('maternalAge').value,10);
+  var nasal=byId('ntNasal').value;
+  var prior=byId('priorRisk').value;
+  var weeks=parseFloat(byId('gestWeeks').value);
+
+  if(isNaN(nt)||nt<=0)return{error:'Enter a valid NT thickness in millimeters.'};
+  if(weeks<11||weeks>14)return{error:'NT scan is typically performed at 11–13⁺⁶ weeks. Check gestational age.'};
+
+  var score=0;
+  var flags=[];
+
+  if(nt<2.5){score+=10;flags.push({fn:'NT within normal range',fd:'FMF guideline: NT &lt; 2.5 mm at 11–13 weeks is reassuring for chromosomal risk.',tier:'low'});}
+  else if(nt<3.5){score+=45;flags.push({fn:'Borderline NT ('+nt+' mm)',fd:'NT 2.5–3.5 mm increases trisomy risk modestly. NIPT or combined screen results help refine risk.',tier:'med'});}
+  else{score+=75;flags.push({fn:'Elevated NT ('+nt+' mm)',fd:'NT ≥ 3.5 mm is associated with higher aneuploidy and structural anomaly risk. MFM referral recommended.',tier:'high'});}
+
+  if(nasal==='no'){score+=20;flags.push({fn:'Absent nasal bone',fd:'Absent nasal bone at 11–13 weeks is an independent marker for trisomy 21.',tier:'high'});}
+  else if(nasal==='yes'){flags.push({fn:'Nasal bone present',fd:'Visible nasal bone is reassuring.',tier:'low'});}
+
+  var ageMult=ageRiskMultiplier(age);
+  score=Math.min(95,Math.round(score*ageMult*priorMultiplier(prior)));
+
+  if(age>=35)flags.push({fn:'Advanced maternal age ('+age+')',fd:'ACOG offers cell-free DNA screening from age 35; discuss NIPT vs sequential screening.',tier:'med'});
+
+  var steps=[
+    'Share this NT measurement with your OB at your next visit.',
+    score>=45?'Ask about NIPT (cell-free DNA) or integrated first-trimester screening.':'No immediate additional testing required if no other concerns.',
+    nt>=3.5?'Schedule referral to maternal-fetal medicine for detailed ultrasound and counseling.':'',
+    'Remember: most pregnancies with mildly elevated NT are healthy.'
+  ].filter(Boolean);
+
+  return buildResult('NT Scan',score,flags,steps,{nt:nt+' mm',age:age+' yrs',timing:weeks+' weeks'});
+}
+
+function analyzeCombined(){
+  var nt=parseFloat(byId('combNT').value);
+  var pappa=parseFloat(byId('combPappa').value);
+  var hcg=parseFloat(byId('combHcg').value);
+  var ratio=parseRiskRatio(byId('combRisk').value);
+  var age=parseInt(byId('maternalAge').value,10);
+  var prior=byId('priorRisk').value;
+
+  if(isNaN(nt))return{error:'Enter NT thickness for combined screening.'};
+
+  var score=0;
+  var flags=[];
+
+  if(nt<2.5)flags.push({fn:'NT normal',fd:nt+' mm — within FMF reference.',tier:'low'});
+  else if(nt<3.5){score+=35;flags.push({fn:'Borderline NT',fd:nt+' mm — contributes to adjusted risk.',tier:'med'});}
+  else{score+=60;flags.push({fn:'Elevated NT',fd:nt+' mm — significant marker.',tier:'high'});}
+
+  var pf=momFlag(pappa,'PAPP-A',0.5,2.0,'Low PAPP-A associated with trisomy 21 &amp; early pregnancy loss risk.','Elevated PAPP-A — less common; review with provider.');
+  if(pf){flags.push(pf);if(pf.tier!=='low')score+=15;}
+  var hf=momFlag(hcg,'Free β-hCG',0.5,2.0,'Low hCG may indicate trisomy 18/13.','Elevated hCG associated with trisomy 21.');
+  if(hf){flags.push(hf);if(hf.tier!=='low')score+=15;}
+
+  if(ratio!==null){
+    if(ratio>=270){score=Math.max(score,10);flags.push({fn:'Lab risk '+byId('combRisk').value,fd:'Below standard 1:270 cutoff — screen negative.',tier:'low'});}
+    else if(ratio>=100){score=Math.max(score,55);flags.push({fn:'Lab risk '+byId('combRisk').value,fd:'Between 1:100 and 1:270 — intermediate; NIPT often offered.',tier:'med'});}
+    else{score=Math.max(score,80);flags.push({fn:'Lab risk '+byId('combRisk').value,fd:'Screen-positive. Genetic counseling and diagnostic testing options (CVS/amnio) should be discussed.',tier:'high'});}
+  }
+
+  score=Math.min(95,Math.round(score*ageRiskMultiplier(age)*priorMultiplier(prior)));
+  var steps=[
+    ratio!==null&&ratio<270?'Schedule genetic counseling within 1–2 weeks.':'Review combined screen report with your provider.',
+    'NIPT can be offered as a follow-up if screen-positive or if you prefer higher sensitivity.',
+    'Diagnostic testing (CVS before 14 weeks, amnio after 15) confirms chromosomal status.'
+  ];
+  return buildResult('Combined First-Trimester Screen',score,flags,steps,{nt:nt+' mm',pappa:isNaN(pappa)?'—':pappa+' MoM',hcg:isNaN(hcg)?'—':hcg+' MoM'});
+}
+
+function analyzeNIPT(){
+  var result=byId('niptResult').value;
+  var ff=parseFloat(byId('niptFF').value);
+  var cond=byId('niptCondition').value;
+  var age=parseInt(byId('maternalAge').value,10);
+
+  var score=15;
+  var flags=[];
+
+  if(result==='low'){
+    score=10;
+    flags.push({fn:'NIPT low risk',fd:'Cell-free DNA screen negative — trisomy 21/18/13 unlikely. Residual risk is not zero.',tier:'low'});
+  }else if(result==='high'){
+    score=85;
+    var condNames={t21:'Trisomy 21 (Down syndrome)',t18:'Trisomy 18',t13:'Trisomy 13',sex:'Sex chromosome aneuploidy',micro:'Microdeletion/other'};
+    flags.push({fn:'NIPT high risk',fd:'Positive for '+(condNames[cond]||'chromosomal condition')+'. Confirmatory diagnostic testing strongly recommended.',tier:'high'});
+  }else{
+    score=50;
+    flags.push({fn:'Inconclusive NIPT',fd:'Insufficient fetal DNA or technical failure. Repeat NIPT or alternative screening may be needed.',tier:'med'});
+  }
+
+  if(!isNaN(ff)){
+    if(ff<4){score=Math.max(score,45);flags.push({fn:'Low fetal fraction ('+ff+'%)',fd:'FF &lt;4% reduces test reliability — repeat after 1–2 weeks or use diagnostic testing.',tier:'med'});}
+    else flags.push({fn:'Fetal fraction adequate',fd:ff+'% — supports result reliability.',tier:'low'});
+  }
+
+  if(age>=35&&result==='low')flags.push({fn:'Age '+age+' — NIPT negative',fd:'Negative NIPT at advanced maternal age is reassuring but not diagnostic.',tier:'info'});
+
+  var steps=result==='high'?[
+    'Contact your OB or genetic counselor immediately — do not wait until your next routine visit.',
+    'Discuss diagnostic confirmation via amniocentesis or CVS before making any decisions.',
+    'Positive predictive value varies by condition and maternal age — your counselor will explain your specific odds.',
+    'Seek support resources; a positive screen does not equal a confirmed diagnosis.'
+  ]:result==='inconclusive'?[
+    'Repeat NIPT in 1–2 weeks (fetal fraction increases with gestation).',
+    'Alternative: first-trimester combined screening or diagnostic testing if clinically indicated.'
+  ]:[
+    'Continue routine prenatal care.',
+    'NIPT does not screen for all conditions — anomaly scan at 18–22 weeks remains important.',
+    'No further genetic testing required unless ultrasound findings arise.'
+  ];
+
+  return buildResult('NIPT / cfDNA',score,flags,steps,{result:result==='low'?'Low risk':result==='high'?'High risk':'Inconclusive',ff:isNaN(ff)?'—':ff+'%'});
+}
+
+function analyzeQuad(){
+  var afp=parseFloat(byId('quadAfp').value);
+  var hcg=parseFloat(byId('quadHcg').value);
+  var ue3=parseFloat(byId('quadUe3').value);
+  var inh=parseFloat(byId('quadInhibin').value);
+  var ratio=parseRiskRatio(byId('quadRisk').value);
+  var age=parseInt(byId('maternalAge').value,10);
+  var prior=byId('priorRisk').value;
+
+  var score=15;
+  var flags=[];
+
+  [momFlag(afp,'AFP',0.5,2.0,'Low AFP — neural tube defect &amp; Down syndrome marker.','High AFP — neural tube defect risk; ultrasound indicated.'),
+   momFlag(hcg,'Total hCG',0.5,2.0,'','Elevated hCG — Down syndrome pattern.'),
+   momFlag(ue3,'uE3',0.5,2.0,'Low estriol — trisomy 18/21 pattern.',''),
+   momFlag(inh,'Inhibin A',0.5,2.0,'','Elevated inhibin A — Down syndrome pattern.')
+  ].forEach(function(f){if(f){flags.push(f);if(f.tier!=='low')score+=12;}});
+
+  if(!isNaN(afp)&&afp>=2.5){score+=25;flags.push({fn:'Elevated AFP (≥2.5 MoM)',fd:'Rule out neural tube defect and abdominal wall defect with targeted ultrasound.',tier:'high'});}
+
+  if(ratio!==null){
+    if(ratio>=270){score=Math.min(score,25);flags.push({fn:'Risk '+byId('quadRisk').value,fd:'Screen negative at standard cutoff.',tier:'low'});}
+    else if(ratio>=100){score=Math.max(score,50);flags.push({fn:'Risk '+byId('quadRisk').value,fd:'Intermediate risk — NIPT or amnio may be offered.',tier:'med'});}
+    else{score=Math.max(score,78);flags.push({fn:'Risk '+byId('quadRisk').value,fd:'Screen positive — genetic counseling recommended.',tier:'high'});}
+  }
+
+  score=Math.min(95,Math.round(score*ageRiskMultiplier(age)*priorMultiplier(prior)));
+
+  return buildResult('Quad Screen',score,flags,[
+    'Review full lab report with your OB — risk is calculated from all four markers together.',
+    score>=50?'Consider NIPT if not already done, or amniocentesis for definitive diagnosis.':'Anomaly scan at 18–22 weeks completes second-trimester assessment.',
+    !isNaN(afp)&&afp>=2.5?'Targeted ultrasound for neural tube defects within 1–2 weeks.':''
+  ].filter(Boolean),{afp:isNaN(afp)?'—':afp+' MoM',hcg:isNaN(hcg)?'—':hcg+' MoM'});
+}
+
+function analyzeTriple(){
+  var afp=parseFloat(byId('triAfp').value);
+  var hcg=parseFloat(byId('triHcg').value);
+  var ue3=parseFloat(byId('triUe3').value);
+  var ratio=parseRiskRatio(byId('triRisk').value);
+  var age=parseInt(byId('maternalAge').value,10);
+
+  var score=15;
+  var flags=[];
+
+  [momFlag(afp,'AFP',0.5,2.0,'Low AFP — Down syndrome &amp; NTD marker.','High AFP — NTD risk.'),
+   momFlag(hcg,'Total hCG',0.5,2.0,'','Elevated hCG — Down syndrome pattern.'),
+   momFlag(ue3,'uE3',0.5,2.0,'Low estriol — trisomy 18/21.','')
+  ].forEach(function(f){if(f){flags.push(f);if(f.tier!=='low')score+=15;}});
+
+  if(ratio!==null){
+    if(ratio>=270){score=Math.min(score,25);flags.push({fn:'Risk '+byId('triRisk').value,fd:'Below 1:270 cutoff.',tier:'low'});}
+    else{score=Math.max(score,65);flags.push({fn:'Risk '+byId('triRisk').value,fd:'Screen positive — further testing advised.',tier:'high'});}
+  }
+
+  score=Math.min(95,Math.round(score*ageRiskMultiplier(age)));
+
+  return buildResult('Triple Screen',score,flags,[
+    'Triple screen is less sensitive than quad or NIPT — discuss upgraded screening if available.',
+    score>=50?'Genetic counseling and diagnostic testing options should be reviewed.':'Continue with anomaly scan and routine care.'
+  ],{afp:isNaN(afp)?'—':afp+' MoM',hcg:isNaN(hcg)?'—':hcg+' MoM',ue3:isNaN(ue3)?'—':ue3+' MoM'});
+}
+
+function analyzeAnomaly(){
+  var markers=[
+    {id:'mkEchogenic',name:'Echogenic intracardiac focus',pts:12},
+    {id:'mkPyelectasis',name:'Mild pyelectasis',pts:10},
+    {id:'mkShortFemur',name:'Short femur',pts:15},
+    {id:'mkShortHumerus',name:'Short humerus',pts:15},
+    {id:'mkVentriculomegaly',name:'Ventriculomegaly',pts:20},
+    {id:'mkNuchal',name:'Increased nuchal fold',pts:18},
+    {id:'mkMajor',name:'Major structural anomaly',pts:50}
+  ];
+  var normal=byId('mkNormal').checked;
+  var count=0;
+  var flags=[];
+  var score=10;
+
+  if(byId('mkMajor').checked){
+    score=90;
+    flags.push({fn:'Major structural anomaly',fd:'Requires immediate MFM evaluation — may indicate chromosomal or structural syndrome.',tier:'high'});
+  }else if(normal){
+    flags.push({fn:'No soft markers',fd:'Reassuring anomaly scan finding when anatomy is otherwise normal.',tier:'low'});
+  }else{
+    markers.forEach(function(m){
+      if(byId(m.id).checked&&m.id!=='mkMajor'){
+        count++;
+        flags.push({fn:m.name,fd:'Isolated soft marker — small increase in statistical risk; significance depends on other findings.',tier:'med'});
+        score+=m.pts;
+      }
+    });
+    if(count>=3){score+=20;flags.push({fn:count+' soft markers together',fd:'Multiple markers compound risk — genetic counseling often recommended.',tier:'high'});}
+    else if(count===0){flags.push({fn:'No markers selected',fd:'Select findings from your ultrasound report or check "No soft markers".',tier:'info'});}
+  }
+
+  var afp=parseFloat(byId('anomalyAfp').value);
+  if(!isNaN(afp)&&afp>=2.5){score+=20;flags.push({fn:'Elevated MSAFP',fd:afp+' MoM — correlate with ultrasound for NTD.',tier:'high'});}
+
+  score=Math.min(95,score);
+  var age=parseInt(byId('maternalAge').value,10);
+  if(age>=35&&score>20)score=Math.min(95,score+10);
+
+  return buildResult('Anomaly Scan',score,flags,[
+    score>=60?'Referral to maternal-fetal medicine for detailed evaluation.':'Discuss isolated soft markers with your sonographer or OB.',
+    'Soft markers alone rarely require invasive testing — clinical context matters.',
+    'Ensure anatomy scan checklist (heart, spine, face, limbs) was fully completed.'
+  ],{markers:count||'0',afp:isNaN(afp)?'—':afp+' MoM'});
+}
+
+function buildResult(testName,score,flags,steps,meta){
+  var rl=riskLevelFromScore(score);
+  var safetyScore=Math.max(0,100-score);
+  return{
+    testName,score,safetyScore,flags,steps,meta,
+    riskLevel:rl.level,riskCls:rl.cls,riskLabel:rl.label,headline:rl.headline
+  };
+}
+
+function compute(){
+  var type=byId('testType').value;
+  if(type==='nt')return analyzeNT();
+  if(type==='combined')return analyzeCombined();
+  if(type==='nipt')return analyzeNIPT();
+  if(type==='quad')return analyzeQuad();
+  if(type==='triple')return analyzeTriple();
+  if(type==='anomaly')return analyzeAnomaly();
+  return{error:'Unknown test type.'};
+}
+
+function calculate(){
+  try{
+    var r=compute();
+    var res=byId('results');
+    if(r.error){alert(r.error);return;}
+
+    var flagsHtml=r.flags.map(function(f){
+      return '<div class="flag-item '+f.tier+'"><span class="badge">'+(f.tier==='high'?'Alert':f.tier==='med'?'Review':f.tier==='info'?'Info':'OK')+'</span><div><div class="fn">'+f.fn+'</div><div class="fd">'+f.fd+'</div></div></div>';
+    }).join('');
+
+    var stepsHtml=r.steps.map(function(s,i){
+      return '<div class="step-item"><span class="num">'+(i+1)+'</span><div>'+s+'</div></div>';
+    }).join('');
+
+    var metaKeys=Object.keys(r.meta);
+    var metaHtml=metaKeys.map(function(k){
+      return '<tr><td>'+k.charAt(0).toUpperCase()+k.slice(1)+'</td><td>'+r.meta[k]+'</td></tr>';
+    }).join('');
+
+    var barColor=r.safetyScore>=75?'#22C55E':r.safetyScore>=55?'#38BDF8':r.safetyScore>=40?'#EAB308':'#EF4444';
+
+    res.innerHTML=
+      '<div class="result-hero '+r.riskCls+'"><div class="lbl">'+r.testName+' · '+r.riskLabel+'</div><div class="val">'+r.headline+'</div><div class="sub">Reassurance score: '+r.safetyScore+'/100 · Risk index: '+r.score+'/100</div></div>'+
+      '<div class="score-wrap"><div class="ring" style="--p:'+r.safetyScore+'"><div class="ring-inner"><span class="rp">'+r.safetyScore+'</span><span class="rl">Reassurance</span></div></div><div><h3 style="font-size:15px;font-weight:800;margin-bottom:4px;color:#831843">'+r.testName+' summary</h3><p style="font-size:13px;color:var(--muted)">Educational interpretation based on ACOG/FMF thresholds. '+r.flags.length+' finding(s) reviewed.</p></div></div>'+
+      '<div class="result-grid">'+
+        '<div class="result-cell"><div class="k">Reassurance score</div><div class="v '+(r.safetyScore>=75?'ok':r.safetyScore>=55?'warn':'alert')+'">'+r.safetyScore+'/100</div></div>'+
+        '<div class="result-cell"><div class="k">Risk category</div><div class="v">'+r.riskLabel.split(' ')[0]+'</div></div>'+
+        '<div class="result-cell"><div class="k">Findings flagged</div><div class="v">'+r.flags.length+'</div></div>'+
+      '</div>'+
+      '<div class="risk-bar-wrap"><div class="risk-bar-label"><span>Risk index</span><span>'+r.score+'/100</span></div><div class="risk-bar"><div class="risk-fill" style="width:'+r.score+'%;background:'+barColor+'"></div></div></div>'+
+      '<h3 style="font-size:14px;font-weight:800;margin-bottom:10px">Key findings</h3>'+
+      '<div class="flag-list">'+flagsHtml+'</div>'+
+      '<table class="summary-table" style="margin:16px 0">'+metaHtml+'</table>'+
+      '<h3 style="font-size:14px;font-weight:800;margin:16px 0 8px">Recommended next steps</h3>'+
+      '<div class="step-list">'+stepsHtml+'</div>'+
+      '<p class="tip-box"><strong>Remember:</strong> Screening estimates probability — only CVS or amniocentesis provides a definitive chromosomal diagnosis. Bring your original lab report to every consultation.</p>'+
+      (r.score>=60?'<div class="warn-box"><strong>Important:</strong> Elevated or screen-positive results warrant timely discussion with your OB, genetic counselor, or maternal-fetal medicine specialist. Do not rely on this tool alone.</div>':'')+
+      '<p class="note-box"><strong>Disclaimer:</strong> This analyzer is for educational purposes only and does not replace professional medical interpretation of your specific report.</p>'+
+      '<div class="btn-row" style="margin-top:14px"><button type="button" class="btn-ghost" id="btnCopy">Copy summary</button></div>';
+
+    res.classList.add('show');
+    window._lastResult=res.innerText;
+    var copyBtn=byId('btnCopy');
+    if(copyBtn)copyBtn.addEventListener('click',copyResults);
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(err){
+    console.error(err);
+    alert('Analysis error. Please refresh and try again.');
+  }
+}
+
+function switchPanel(){
+  var type=byId('testType').value;
+  document.querySelectorAll('.test-panel').forEach(function(p){p.classList.remove('active');});
+  var panel=byId('panel-'+type);
+  if(panel)panel.classList.add('active');
+}
+
+function resetForm(){
+  byId('testType').value='nt';
+  byId('gestWeeks').value='12';
+  byId('maternalAge').value='32';
+  byId('priorRisk').value='none';
+  ['ntValue','crlValue','ntFhr','combNT','combPappa','combHcg','combRisk','niptFF','niptPPV','quadAfp','quadHcg','quadUe3','quadInhibin','quadRisk','triAfp','triHcg','triUe3','triRisk','anomalyAfp'].forEach(function(id){
+    var el=byId(id);if(el)el.value='';
+  });
+  byId('ntNasal').value='yes';
+  byId('niptResult').value='low';
+  byId('niptCondition').value='none';
+  document.querySelectorAll('#panel-anomaly input[type=checkbox]').forEach(function(c){c.checked=false;});
+  byId('results').classList.remove('show');
+  byId('results').innerHTML='';
+  switchPanel();
+}
+
+function loadExample(){
+  resetForm();
+  byId('maternalAge').value='35';
+  byId('gestWeeks').value='12.5';
+  byId('ntValue').value='2.8';
+  byId('ntNasal').value='yes';
+  calculate();
+}
+
+function copyResults(){
+  var t=window._lastResult||'';
+  if(!t)return;
+  navigator.clipboard.writeText(t.replace(/\s+/g,' ').trim()).then(function(){alert('Copied!');}).catch(function(){});
+}
+
+function init(){
+  byId('testType').addEventListener('change',function(){
+    switchPanel();
+    if(byId('results').classList.contains('show'))calculate();
+  });
+  byId('btnCalc').addEventListener('click',function(e){e.stopPropagation();calculate();});
+  byId('btnReset').addEventListener('click',function(e){e.stopPropagation();resetForm();});
+  byId('btnExample').addEventListener('click',function(e){e.stopPropagation();loadExample();});
+  ['maternalAge','gestWeeks','priorRisk'].forEach(function(id){
+    byId(id).addEventListener('change',function(){
+      if(byId('results').classList.contains('show'))calculate();
+    });
+  });
+  switchPanel();
+}
+
+window.calculate=calculate;
+window.resetForm=resetForm;
+window.loadExample=loadExample;
+window.copyResults=copyResults;
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+</script>
+</body>
+</html>
